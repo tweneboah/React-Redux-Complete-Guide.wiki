@@ -8,7 +8,18 @@
 * mapStateToProps first goes to the rootReducer and the actual reducer to grab their properties
 * Action creators can return an object or function/dispatch/redux-thunk
 
-``javascript
+```javascript
+export  const fetchPosts = () => {
+     return function(dispatch) {
+         axios.get('https://jsonplaceholder.typicode.com/posts')
+         .then(res => {
+             dispatch({
+                 type: 'FETCH_POSTS',
+                 payload: res.data
+             })
+         })
+     }
+}
 
 ```
 ## Reducers
@@ -17,6 +28,29 @@
 * It's also function that returns an object.
 * It can returns either object or an array of object
 
+```javascript
+const INITIAL_STATE = {
+    posts: []
+}
+const postReducers = (state = INITIAL_STATE, action) => {
+     switch(action.type) {
+         case 'FETCH_POSTS':
+             return {
+                 ...state,
+                 posts: action.payload
+             }
+             default:
+                 return state
+     }
+};
+export default postReducers;
+```
+## root reducer
+```javascript
+export default combineReducers({
+     posts: postReducers
+})
+```
 ## Provider
 
 * This store all our states and provide the sate to our react app.
@@ -27,6 +61,16 @@
            receives any middleware. but remember when applying a middleware to 
            applyMiddleware you need to spread it as const store = createStore(rootReducer, applyMiddleware(...middlewares));
 
+```javascript
+import { Provider } from 'react-redux';
+import store from './redux/store'
+
+ReactDOM.render(
+ <Provider store = {store}>
+   <App />
+</Provider>, document.getElementById('root'));
+
+```
 
 ## connect function
 
@@ -39,6 +83,52 @@
 * The function will create is call mapStateToProps and Pass this to the connect function
 * The connect function accepts two arguements thus a state/mapStateToProps and an action
 
+```javascript
+import React, { useState, useEffect } from 'react';
+import { connect } from 'react-redux';
+import {fetchPosts } from '../redux/actions/index'
+
+const PostList = (props) => {
+    //State
+    const [posts, setPost] = useState([])
+
+
+    //Calling the action creator
+    useEffect(() => {
+        props.fetchPosts()
+    },[]);
+
+    //Updating state
+    useEffect(() => {
+        setPost(props.state)
+    })
+    console.log(posts)
+  return (
+    <div>
+      <h2>List of posts</h2>
+      <h3>The total post is {posts.length}</h3>
+
+      {posts.map((post) => {
+          return(
+              <div key = {post.id}>
+               <h4>{post.title}</h4>
+               <p>{post.body}</p>
+              </div>
+            )
+          })}
+    </div>
+  )
+}
+
+const mapStateToProps = (state) => {
+  return {
+      state: state.posts.posts
+  }
+}
+
+export default connect(mapStateToProps, {fetchPosts}) (PostList)
+
+```
 
 ## mapStateToProps
 
@@ -46,6 +136,16 @@
           into our various components
 * Now this data from the return of mapStateToProps is available in that component as props.currentUser
 
+```javascript
+const mapStateToProps = (state) => {
+  return {
+      state: state.posts.posts
+  }
+}
+
+export default connect(mapStateToProps, {fetchPosts}) (PostList)
+
+```
 
 ## Redux Thunk
 
