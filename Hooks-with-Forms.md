@@ -52,3 +52,56 @@ const AddUserForm = (props) => {
 export default AddUserForm;
 
 ```
+```js
+import React, { useState } from "react";
+
+function App() {
+
+  const [fullName, setfullName] = useState({
+    fName: '',
+    lName: ''
+  });
+
+
+
+  const handleFormSubmit = (e) => {
+    e.preventDefault();
+    console.log(fullName)
+
+  }
+
+  const handleInputChange = (e) => {
+
+    const { name, value } = e.target
+
+    //Never use event in setState so we have to destructure it and grab the name and the value
+
+    //javascript treate variable names in object as strings but in our case we want to update the name in the target so we will
+
+    setfullName((preValue) => {
+      return {
+        ...preValue,
+        [name]: value
+      }
+    })
+
+
+  }
+
+
+  return (
+    <div className="container">
+      <h1>Hello {fullName.fName} - {fullName.lName} </h1>
+      <form onSubmit={handleFormSubmit}>
+        <input name="fName" placeholder="First Name" value={fullName.fName} onChange={handleInputChange} />
+        <input name="lName" placeholder="Last Name" value={fullName.lName} onChange={handleInputChange} />
+        <button type='submit'>Submit</button>
+      </form>
+    </div>
+  );
+}
+
+export default App;
+
+
+```
