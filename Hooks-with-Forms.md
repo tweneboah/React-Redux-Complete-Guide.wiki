@@ -1,3 +1,31 @@
+# CRUD USING HOOKS
+## Our Components
+
+***
+### Dashboard Components:
+ * This is where the parent data lives and it renders other components too_
+
+### Form Component
+* This is where the form data lives_
+
+### EventList Component:
+* This is a component the parent component will pass the data to and this will pass it to it's child component
+
+### EventListItem component
+* This component will render by EventList Component and this component takes individual object data to render so in case we want to render a function that takes a single object as argument this is the right place to fire the function
+
+# Dashboard Components
+```
+
+
+## UPDATING DATA
+1. Create your parent/actual data 
+2. Create a sub-state and that state is what it will represent a single data and that data is when a user clicks on view more for example
+
+3. Our main target is to take a dynamic data from parent data and pass it to the form component state and use component lifecycle to update the form state and in the form field we can populate their values using ```value = {title.value}```
+
+
+
 # Method 1
 
 ```js
