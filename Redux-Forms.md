@@ -85,6 +85,9 @@ class EventForm extends Component {
       <Segment>
         <Form onSubmit={this.handleSubmit}>
           <Field name="title" component={TextInput} placeholder="Event Title" />
+          <Field name="city" component={TextInput} placeholder="Event City" />
+          <Field name="venue" component={TextInput} placeholder="Event Venue" />
+          <Field name="date" component={TextInput} placeholder="Event Date" />
           <Button positive type="submit">
             Submit
           </Button>
@@ -112,4 +115,39 @@ export default connect(
   actions
 )(reduxForm({ form: "eventForm" })(EventForm));
 
+```
+
+# ReduxForm Props
+
+### initial values
+
+* We have to pass intialvalues to the reduxForm
+
+The values with which to initialize your form in componentWillMount(). The values should be in the form { field1: 'value1', field2: 'value2' }. 
+
+# handleSubmit
+
+
+handleSubmit(eventOrSubmit) : Function
+A function meant to be passed to <form onSubmit={handleSubmit}> or to <button onClick={handleSubmit}>. It will run validation, both sync and async, and, if the form is valid, it will call this.props.onSubmit(data) with the contents of the form data.
+
+Optionally, you may also pass your onSubmit function to handleSubmit which will take the place of the onSubmit prop. For example: <form onSubmit={handleSubmit(this.save.bind(this))}>
+
+If your onSubmit function returns a promise, the submitting property will be set to true until the promise has been resolved or rejected. If it is rejected with an object like new SubmissionError({ field1: 'error', field2: 'error' }) then the submission errors will be added to each field (to the error prop) just like async validation errors are. If there is an error that is not specific to any field, but applicable to the entire form, you may pass that as if it were the error for a field called _error, and it will be given as the error prop.
+
+#### We have to pass our custom onFormSubmit to handleSubmit prop from redux
+
+# our custom formSuubmit
+```js
+  onFormSubmit = (values) => {
+    console.log(values);
+  };
+
+```
+
+## passing it to redux handleSubmit
+
+```js
+
+ <Form onSubmit={this.props.handleSubmit(this.onFormSubmit)}>
 ```
