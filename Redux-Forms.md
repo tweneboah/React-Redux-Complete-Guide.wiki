@@ -1,0 +1,115 @@
+Redux form comes with action onChange, onSubmit
+
+We get a lot of props validation, 
+props: dirty/pristine
+
+redux form is a high order component so we will pass our event form as parameter to redux form
+
+Since we have redux formreducer we have to pass our eventForm and  our redux form to connect()
+The arrangement is ReduxForm will take our EventForm Component as a parameter and the we connect the ReduxForm to connect Function. 
+
+Remember the ReduxForm takes in a parameter that's the form name
+
+```js
+
+export default connect(
+  mapStateToProps,
+  actions
+)(reduxForm({ form: "eventForm" })(EventForm));
+```
+
+# Field
+
+
+* The Field component is how you connect each individual input to the Redux store. There are three fundamental things that you need to understand in order to use Field correctly:
+
+* The name prop is required. It is a string path, in dot-and-bracket notation, corresponding to a value in the form values. 
+
+* The component prop is required. It may be a Component, a stateless function, or a string name of one of the default supported DOM inputs (input, textarea or select) 
+
+```js
+ <Field name="title" component="input" placeholder="Event Title" /> : This will render input type
+```
+
+# CREATE RE-USABLE COMPONENT
+
+The component prop is what it's rendered as input, select, textarea so we can create our own custom component to render
+
+```js
+/** @format */
+
+import React from "react";
+import { Form, Label } from "semantic-ui-react";
+
+//Since this componet will render by redux Form Field it injects a lot of props so we will destructure it
+
+//The input prop has many property like onChange, onBlur so we have to spread to the input field
+const TextInput = ({
+  input,
+  width,
+  type,
+  placeholder,
+  meta: { touched, error }
+}) => {
+  return (
+    //The error prop is from semantic ui. !!error means boolean
+
+    //We are returning semantic ui form field
+    <Form.Field error={error && !!error}>
+      {/* Input field */}
+      <input {...input} placeholder={placeholder} type={type} />
+      {touched && error && <Label basic="red">{error}</Label>}
+    </Form.Field>
+  );
+};
+
+export default TextInput;
+
+```
+
+# USING THE INPUT FIELD COMPONENT
+
+```js
+
+/** @format */
+
+import React, { Component } from "react";
+import { Segment, Form, Button } from "semantic-ui-react";
+import { connect } from "react-redux";
+
+import { reduxForm, Field } from "redux-form";
+import TextInput from "../../../app/common/form/TextInput";
+
+class EventForm extends Component {
+    return (
+      <Segment>
+        <Form onSubmit={this.handleSubmit}>
+          <Field name="title" component={TextInput} placeholder="Event Title" />
+          <Button positive type="submit">
+            Submit
+          </Button>
+          <Button type="button" onClick={this.props.history.goBack}>
+            cancel
+          </Button>
+        </Form>
+      </Segment>
+    );
+  }
+}
+
+//------------MAP STATE TO PROPS-------
+const mapStateToProps = (state, ownProps) => {
+return state
+};
+
+const actions = {
+  createEvent,
+  updateEvent
+};
+
+export default connect(
+  mapStateToProps,
+  actions
+)(reduxForm({ form: "eventForm" })(EventForm));
+
+```
