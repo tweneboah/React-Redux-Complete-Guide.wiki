@@ -219,3 +219,61 @@ class HoverTextCounter extends Component {
 export default upDatedComponet(HoverTextCounter);
 
 ```
+
+# HOW TO MAKE A ROUTE PRIVATE
+
+* Note that ```Route``` component from ```react-router-dom``` renders a component when a certain path is met
+* Before the route can render the component, it needs the following props
+1. exact
+2. path
+3. component: This is what it will render
+* Instead of allowing the ```route``` to render a component when a certain path met we will create function/HOC that will render the component base on the props passed in to the hoc/private route we are going to create there we can make a decision whether that component should be rendered or not
+
+### Normal route
+```js
+<Route exact path="/create" component={AddTodoPage} />
+```
+* Note in react anytime we call a component like this ```<AddTodoPage/>``` it means we are executing the component which is a function so anything we pass between the closing tag ```<<AddTodoPage ......./> becomes a prop to the component ```<AddTodoPage/>```
+
+* When you ```console.log(props)``` you could see that the ```<Route />``` which is HOC has injected some props to ```<AddTodoPage/>```
+
+## Creating a ```privateRoute/HOC``` and this component will return a ```Route```
+
+# PrivateRoute
+
+```js
+
+const PrivateRoute = ({ isAuthenticated, component: Component, ...rest }) => {
+
+//Calling this PrivateRoute  <PrivateRoute exact path="/create" component={AddTodoPage} />
+//You could see that we pass in exact, path, component we have to destructure it like above
+//The component passed in is what this function will render but since component are wriiten with UpperCase letter, we have to rename it as ```component: Component```
+//Now to determine whether this function should render the component passed in we have check our redux store if a user is authenticated therefore we have to connect to redux and pass the state as props to this component and we will use that make decision 
+//You could see that we used ```...rest``` this means we are taking all the props passed into this ``` <PrivateRoute exact path="/create" component={AddTodoPage} />```` because we only destructured ```component: Component``` from it
+
+
+  return (
+//Inside here, is what we will return a route and the require props for ```Route``` to render are
+//1. exact 2. path 3. component. So we will we have to spread all these props to this Route and for the ```component``` we will decide if it should render  ```<Component />``` like so. And that's it !!!!!!
+    <Route
+      {...rest}
+      component={() => {
+        if (isAuthenticated) {
+          return <Component />;
+        } else {
+          alert("Login before");
+          return <Redirect to="/" />;
+        }
+      }}
+    />
+  );
+};
+
+const mapStateToProps = (state) => {
+  return {
+    isAuthenticated: !!state.auth.uid
+  };
+};
+
+export default connect(mapStateToProps)(PrivateRoute);
+```
