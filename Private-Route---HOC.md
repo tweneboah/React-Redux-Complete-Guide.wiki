@@ -198,3 +198,24 @@ const upDatedComponet = (OriginalComponent) => {
 export default upDatedComponet;
 
 ```
+
+# Passing components to HOC
+
+```js
+class HoverTextCounter extends Component {
+  render() {
+    console.log(this.props);
+
+    return (
+      <div>
+        <h1 onMouseOver={this.props.handleCount}>
+          Hover {this.props.count} times
+        </h1>
+      </div>
+    );
+  }
+}
+
+export default upDatedComponet(HoverTextCounter);
+
+```
